@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getChapter, getChapters } from '../data/syllabus';
 import { ALL_EXERCISES, correctAnswerText, getExercises } from '../data/exercises';
-import { areaName, levelName, useI18n } from '../lib/i18n';
+import { areaName, levelName, localizeText, useI18n } from '../lib/i18n';
 import { isCorrect } from '../lib/answer';
 import { recordAnswer, recordAttempt, saveDraft, todayKey } from '../lib/storage';
 import type { Exercise, ExerciseLevel } from '../data/types';
@@ -196,7 +196,7 @@ export function ExerciseScreen({ form, setForm, progress, update, exerciseChapte
                 <div className="solution-box" style={{ marginBottom: 0 }}>
                   <h4>{t('solution')}</h4>
                   <ol className="steps" style={{ marginBottom: 0 }}>
-                    {q.solution.map((s, i) => <li key={i}>{s}</li>)}
+                    {q.solution.map((s, i) => <li key={i}>{localizeText(s, lang)}</li>)}
                   </ol>
                 </div>
               </div>
@@ -231,7 +231,7 @@ export function ExerciseScreen({ form, setForm, progress, update, exerciseChapte
           <span className="pill pill-muted">{question.options ? t('objectiveType') : t('shortType')}</span>
         </div>
 
-        <div className="ex-question">{question.question}</div>
+        <div className="ex-question">{localizeText(question.question, lang)}</div>
 
         {question.options ? (
           <>
@@ -247,7 +247,7 @@ export function ExerciseScreen({ form, setForm, progress, update, exerciseChapte
               return (
                 <button key={opt} className={cls} disabled={checked} onClick={() => chooseOption(i)}>
                   <span className="letter">{letter}</span>
-                  <span>{opt}</span>
+                  <span>{localizeText(opt, lang)}</span>
                 </button>
               );
             })}
@@ -268,7 +268,7 @@ export function ExerciseScreen({ form, setForm, progress, update, exerciseChapte
             <button className="btn btn-ghost btn-sm btn-block" style={{ marginTop: 6 }} onClick={() => setShowHint((h) => !h)}>
               <Icon name="bulb" size={14} /> {showHint ? t('hideHint') : t('showHint')}
             </button>
-            {showHint && <div className="hint-box" style={{ marginTop: 8, marginBottom: 0 }}>{question.hint}</div>}
+            {showHint && question.hint && <div className="hint-box" style={{ marginTop: 8, marginBottom: 0 }}>{localizeText(question.hint, lang)}</div>}
           </>
         )}
 
@@ -288,13 +288,13 @@ export function ExerciseScreen({ form, setForm, progress, update, exerciseChapte
         ) : (
           <>
             <div className={`feedback ${wasCorrect ? 'good' : 'bad'}`}>
-              <strong>{wasCorrect ? t('feedbackCorrectTitle') : t('feedbackWrongTitle', { answer: correctAnswerText(question) })}</strong>
+              <strong>{wasCorrect ? t('feedbackCorrectTitle') : t('feedbackWrongTitle', { answer: localizeText(correctAnswerText(question), lang) })}</strong>
               {wasCorrect ? t('feedbackCorrectBody') : t('feedbackWrongBody')}
             </div>
             <div className="solution-box">
               <h4>{t('stepSolution')}</h4>
               <ol className="steps" style={{ marginBottom: 0 }}>
-                {question.solution.map((s, i) => <li key={i}>{s}</li>)}
+                {question.solution.map((s, i) => <li key={i}>{localizeText(s, lang)}</li>)}
               </ol>
             </div>
             <button className="btn btn-block" onClick={next}>

@@ -1,6 +1,6 @@
 import { getChapter, getChapters } from '../data/syllabus';
 import { getExercises } from '../data/exercises';
-import { areaName, formLabel, formulaName, useI18n } from '../lib/i18n';
+import { areaName, exampleTitle, formLabel, formulaName, localizeText, noteText, useI18n } from '../lib/i18n';
 import { toggleChapterComplete } from '../lib/storage';
 import type { ScreenProps } from '../lib/appTypes';
 import { Icon } from './Icons';
@@ -43,14 +43,14 @@ export function TextbookScreen({ form, setForm, progress, update, setTextbookCha
         <div className="note-block">
           <h3>{t('learningStandards')}</h3>
           <ul className="bullets">
-            {chapter.objectives.map((o) => <li key={o}>{o}</li>)}
+            {chapter.objectives.map((o) => <li key={o}>{localizeText(o, lang)}</li>)}
           </ul>
         </div>
 
         <div className="section-label">{t('keyConcepts')}</div>
         <div className="card">
           <ul className="bullets" style={{ marginBottom: 0 }}>
-            {chapter.concept.map((c) => <li key={c}>{c}</li>)}
+            {chapter.concept.map((c) => <li key={c}>{localizeText(c, lang)}</li>)}
           </ul>
         </div>
 
@@ -59,19 +59,19 @@ export function TextbookScreen({ form, setForm, progress, update, setTextbookCha
           <div className="formula-box" key={f.name}>
             <div className="formula-name">{formulaName(f.name, lang)}</div>
             <div className="formula-expr">{f.expr}</div>
-            {f.note && <div className="formula-note">{f.note}</div>}
+            {noteText(f.note, lang) && <div className="formula-note">{noteText(f.note, lang)}</div>}
           </div>
         ))}
 
         <div className="section-label">{t('workedExamples')}</div>
         {chapter.examples.map((ex) => (
           <div className="example-box" key={ex.title}>
-            <div className="example-tag">{ex.title}</div>
-            <div className="example-q">{ex.problem}</div>
+            <div className="example-tag">{exampleTitle(ex.title, lang)}</div>
+            <div className="example-q">{localizeText(ex.problem, lang)}</div>
             <ol className="steps">
-              {ex.steps.map((s, i) => <li key={i}>{s}</li>)}
+              {ex.steps.map((s, i) => <li key={i}>{localizeText(s, lang)}</li>)}
             </ol>
-            <div className="example-ans">{t('answerPrefix')} {ex.answer}</div>
+            <div className="example-ans">{t('answerPrefix')} {localizeText(ex.answer, lang)}</div>
           </div>
         ))}
 
@@ -79,7 +79,7 @@ export function TextbookScreen({ form, setForm, progress, update, setTextbookCha
           <>
             <div className="section-label">{t('commonMistakes')}</div>
             <div className="card">
-              {chapter.tips.map((tip) => <div className="tip" key={tip}>{tip}</div>)}
+              {chapter.tips.map((tip) => <div className="tip" key={tip}>{localizeText(tip, lang)}</div>)}
             </div>
           </>
         )}

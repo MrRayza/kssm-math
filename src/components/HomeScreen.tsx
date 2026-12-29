@@ -80,7 +80,7 @@ export function HomeScreen({ form, setForm, progress, go, setTextbookChapter, se
           <div className="card">
             <span className="pill-area">{t('chapterLabel', { n: nextChapter.chapter, form })}</span>
             <h3 style={{ margin: '9px 0 3px', fontSize: 16 }}>{lang === 'bm' ? nextChapter.bm : nextChapter.title}</h3>
-            <p className="unit-meta" style={{ marginBottom: 12 }}>{lang === 'bm' ? nextChapter.title : nextChapter.bm}</p>
+            <p className="unit-meta" style={{ marginBottom: 12 }}>{lang === 'bm' ? nextChapter.bm : nextChapter.title}</p>
             <div className="roadmap">
               {chapters.map((c) => (
                 <div

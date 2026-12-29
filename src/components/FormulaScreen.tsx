@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { getChapters } from '../data/syllabus';
-import { formLabel, formulaName, useI18n } from '../lib/i18n';
+import { formLabel, formulaName, noteText, useI18n } from '../lib/i18n';
 import type { ScreenProps } from '../lib/appTypes';
 import { Icon } from './Icons';
 import { FormPicker } from './Pickers';
@@ -68,7 +68,7 @@ export function FormulaScreen({ form, setForm, progress, setTextbookChapter, go 
             </button>
           </div>
           <div className="formula-expr">{formula.expr}</div>
-          {formula.note && <div className="formula-note">{formula.note}</div>}
+          {noteText(formula.note, lang) && <div className="formula-note">{noteText(formula.note, lang)}</div>}
         </div>
       ))}
     </div>

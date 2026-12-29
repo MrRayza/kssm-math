@@ -82,13 +82,13 @@ function AppShell() {
                 className={`lang-opt ${lang === 'bm' ? 'active' : ''}`}
                 onClick={() => setLang('bm')}
                 aria-pressed={lang === 'bm'}
-                title="Bahasa Melayu"
+                title={t('langBm')}
               >BM</button>
               <button
                 className={`lang-opt ${lang === 'en' ? 'active' : ''}`}
                 onClick={() => setLang('en')}
                 aria-pressed={lang === 'en'}
-                title="English"
+                title={t('langEn')}
               >EN</button>
             </div>
             <div className="header-xp">
