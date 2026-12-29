@@ -1,4 +1,5 @@
 import { FORM_INFO, getChapters, type Chapter } from '../data/syllabus';
+import { areaName, useI18n } from '../lib/i18n';
 import type { Progress } from '../lib/storage';
 import { Icon } from './Icons';
 
@@ -8,8 +9,9 @@ const solvedInChapter = (progress: Progress, form: number, chapter: number): num
 };
 
 export function FormPicker({ form, setForm, progress }: { form: number; setForm: (f: number) => void; progress: Progress }) {
+  const { t } = useI18n();
   return (
-    <div className="form-grid" role="tablist" aria-label="Select form">
+    <div className="form-grid" role="tablist" aria-label={t('selectForm')}>
       {FORM_INFO.map((info) => {
         const chapters = getChapters(info.form);
         const hasActivity = chapters.some(
@@ -24,8 +26,8 @@ export function FormPicker({ form, setForm, progress }: { form: number; setForm:
             onClick={() => setForm(info.form)}
           >
             <span className="num">{info.form}</span>
-            <span className="lvl">Form</span>
-            {hasActivity && <span className="dot" aria-label="has progress" />}
+            <span className="lvl">{t('formShort')}</span>
+            {hasActivity && <span className="dot" aria-label={t('hasProgress')} />}
           </button>
         );
       })}
@@ -44,6 +46,7 @@ export function ChapterList({
   onSelect: (id: string) => void;
   actionLabel?: (chapterId: string) => string;
 }) {
+  const { lang, t } = useI18n();
   return (
     <>
       {chapters.map((c) => {
@@ -55,18 +58,18 @@ export function ChapterList({
               <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
                 <span className="chap-no">{c.chapter}</span>
                 <div>
-                  <h3 className="unit-title">{c.title}</h3>
-                  <div className="unit-meta">{c.bm}</div>
+                  <h3 className="unit-title">{lang === 'bm' ? c.bm : c.title}</h3>
+                  <div className="unit-meta">{lang === 'bm' ? c.title : c.bm}</div>
                 </div>
               </div>
-              {done && <span className="done-check"><Icon name="check" size={14} /> Done</span>}
+              {done && <span className="done-check"><Icon name="check" size={14} /> {t('doneTag')}</span>}
             </div>
             <div className="unit-tags">
-              <span className="tag">{c.area}</span>
-              <span className="tag">{c.formulas.length} rumus</span>
-              <span className="tag">{c.examples.length} contoh</span>
+              <span className="tag">{areaName(c.area, lang)}</span>
+              <span className="tag">{t('formulaeTag', { count: c.formulas.length })}</span>
+              <span className="tag">{t('examplesTag', { count: c.examples.length })}</span>
               {actionLabel && <span className="tag">{actionLabel(c.id)}</span>}
-              {solved > 0 && <span className="tag" style={{ background: '#e2f6ee', color: '#0e8a5f' }}>{solved} soalan ✓</span>}
+              {solved > 0 && <span className="tag" style={{ background: '#e2f6ee', color: '#0e8a5f' }}>{t('solvedTag', { count: solved })}</span>}
             </div>
           </button>
         );

@@ -5,20 +5,22 @@ import { ExerciseScreen } from './components/ExerciseScreen';
 import { FormulaScreen } from './components/FormulaScreen';
 import { ProgressScreen } from './components/ProgressScreen';
 import { Icon, type IconName } from './components/Icons';
+import { LanguageProvider, useI18n, type MessageKey } from './lib/i18n';
 import { loadProgress, saveProgress, type Progress } from './lib/storage';
 import type { ScreenProps, Tab } from './lib/appTypes';
 
-const NAV: { tab: Tab; label: string; icon: IconName }[] = [
-  { tab: 'home', label: 'Home', icon: 'home' },
-  { tab: 'textbook', label: 'Buku Teks', icon: 'book' },
-  { tab: 'exercises', label: 'Latihan', icon: 'pen' },
-  { tab: 'formulas', label: 'Rumus', icon: 'formula' },
-  { tab: 'progress', label: 'Progres', icon: 'chart' },
+const NAV: { tab: Tab; label: MessageKey; icon: IconName }[] = [
+  { tab: 'home', label: 'navHome', icon: 'home' },
+  { tab: 'textbook', label: 'navTextbook', icon: 'book' },
+  { tab: 'exercises', label: 'navExercises', icon: 'pen' },
+  { tab: 'formulas', label: 'navFormulas', icon: 'formula' },
+  { tab: 'progress', label: 'navProgress', icon: 'chart' },
 ];
 
 const FORM_KEY = 'kssm-math-form';
 
-export default function App() {
+function AppShell() {
+  const { lang, setLang, t } = useI18n();
   const [tab, setTab] = useState<Tab>('home');
   const [form, setFormState] = useState<number>(() => {
     try {
@@ -71,13 +73,29 @@ export default function App() {
             <div className="brand-mark">M</div>
             <div>
               <div className="brand-title">Matematik KSSM</div>
-              <div className="brand-sub">Form 1–5 · Buku Teks + Latihan</div>
+              <div className="brand-sub">{t('brandSub')}</div>
             </div>
           </div>
-          <div className="header-xp">
-            <button onClick={() => setTab('progress')} aria-label="View progress">
-              <Icon name="trophy" size={14} /> {progress.xp} XP
-            </button>
+          <div className="header-actions">
+            <div className="lang-switch" role="group" aria-label={t('language')}>
+              <button
+                className={`lang-opt ${lang === 'bm' ? 'active' : ''}`}
+                onClick={() => setLang('bm')}
+                aria-pressed={lang === 'bm'}
+                title="Bahasa Melayu"
+              >BM</button>
+              <button
+                className={`lang-opt ${lang === 'en' ? 'active' : ''}`}
+                onClick={() => setLang('en')}
+                aria-pressed={lang === 'en'}
+                title="English"
+              >EN</button>
+            </div>
+            <div className="header-xp">
+              <button onClick={() => setTab('progress')} aria-label={t('viewProgress')}>
+                <Icon name="trophy" size={14} /> {progress.xp} XP
+              </button>
+            </div>
           </div>
         </div>
       </header>
@@ -90,7 +108,7 @@ export default function App() {
         {tab === 'progress' && <ProgressScreen {...props} />}
       </main>
 
-      <nav className="bottom-nav" aria-label="Main navigation">
+      <nav className="bottom-nav" aria-label={t('mainNavigation')}>
         {NAV.map((item) => (
           <button
             key={item.tab}
@@ -99,10 +117,18 @@ export default function App() {
             aria-current={tab === item.tab ? 'page' : undefined}
           >
             <span className="nav-icon"><Icon name={item.icon} size={19} /></span>
-            <span>{item.label}</span>
+            <span>{t(item.label)}</span>
           </button>
         ))}
       </nav>
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <LanguageProvider>
+      <AppShell />
+    </LanguageProvider>
   );
 }

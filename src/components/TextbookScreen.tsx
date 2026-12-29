@@ -1,11 +1,13 @@
-import { getChapter, getChapters, getFormInfo } from '../data/syllabus';
+import { getChapter, getChapters } from '../data/syllabus';
 import { getExercises } from '../data/exercises';
+import { areaName, formLabel, formulaName, useI18n } from '../lib/i18n';
 import { toggleChapterComplete } from '../lib/storage';
 import type { ScreenProps } from '../lib/appTypes';
 import { Icon } from './Icons';
 import { ChapterList, FormPicker } from './Pickers';
 
 export function TextbookScreen({ form, setForm, progress, update, setTextbookChapter, textbookChapter, setExerciseChapter, go }: ScreenProps) {
+  const { lang, t } = useI18n();
   const chapter = textbookChapter ? getChapter(textbookChapter) : undefined;
   const chapters = getChapters(form);
 
@@ -15,53 +17,53 @@ export function TextbookScreen({ form, setForm, progress, update, setTextbookCha
     return (
       <div className="screen">
         <div className="back-bar">
-          <button className="back-btn" onClick={() => setTextbookChapter(undefined)} aria-label="Back to chapters"><Icon name="back" size={18} /></button>
-          <h2>Buku Teks · Form {chapter.form}</h2>
+          <button className="back-btn" onClick={() => setTextbookChapter(undefined)} aria-label={t('backToChapters')}><Icon name="back" size={18} /></button>
+          <h2>{t('textbookForm', { form: chapter.form })}</h2>
         </div>
 
         <div className="chapter-hero">
-          <div className="eyebrow">Tajuk {chapter.chapter} · {chapter.area}</div>
-          <h1>{chapter.title}</h1>
-          <p className="bm">{chapter.bm}</p>
-          <span className="pill-area"><Icon name="target" size={12} /> {chapter.objectives.length} objektif pembelajaran</span>
+          <div className="eyebrow">{t('chapterEyebrow', { n: chapter.chapter, area: areaName(chapter.area, lang) })}</div>
+          <h1>{lang === 'bm' ? chapter.bm : chapter.title}</h1>
+          <p className="bm">{lang === 'bm' ? chapter.title : chapter.bm}</p>
+          <span className="pill-area"><Icon name="target" size={12} /> {t('objectivesCount', { count: chapter.objectives.length })}</span>
         </div>
 
         <div className="btn-row" style={{ marginBottom: 14 }}>
           <button className={`btn btn-sm ${done ? 'btn-teal' : ''}`} onClick={() => update((p) => toggleChapterComplete(p, chapter.id))}>
-            <Icon name="check" size={15} /> {done ? 'Tajuk siap ✓' : 'Tandakan siap'}
+            <Icon name="check" size={15} /> {done ? t('done') : t('markDone')}
           </button>
           <button
             className="btn btn-red btn-sm"
             onClick={() => { setExerciseChapter(chapter.id); go('exercises'); }}
           >
-            <Icon name="pen" size={15} /> Latihan ({exercises.length})
+            <Icon name="pen" size={15} /> {t('exercisesCount', { count: exercises.length })}
           </button>
         </div>
 
         <div className="note-block">
-          <h3>Objektif Pembelajaran / Learning Standards</h3>
+          <h3>{t('learningStandards')}</h3>
           <ul className="bullets">
             {chapter.objectives.map((o) => <li key={o}>{o}</li>)}
           </ul>
         </div>
 
-        <div className="section-label">Konsep Utama / Key Concepts</div>
+        <div className="section-label">{t('keyConcepts')}</div>
         <div className="card">
           <ul className="bullets" style={{ marginBottom: 0 }}>
             {chapter.concept.map((c) => <li key={c}>{c}</li>)}
           </ul>
         </div>
 
-        <div className="section-label">Rumus / Formulae</div>
+        <div className="section-label">{t('formulae')}</div>
         {chapter.formulas.map((f) => (
           <div className="formula-box" key={f.name}>
-            <div className="formula-name">{f.name}</div>
+            <div className="formula-name">{formulaName(f.name, lang)}</div>
             <div className="formula-expr">{f.expr}</div>
             {f.note && <div className="formula-note">{f.note}</div>}
           </div>
         ))}
 
-        <div className="section-label">Contoh Kerja / Worked Examples</div>
+        <div className="section-label">{t('workedExamples')}</div>
         {chapter.examples.map((ex) => (
           <div className="example-box" key={ex.title}>
             <div className="example-tag">{ex.title}</div>
@@ -69,25 +71,25 @@ export function TextbookScreen({ form, setForm, progress, update, setTextbookCha
             <ol className="steps">
               {ex.steps.map((s, i) => <li key={i}>{s}</li>)}
             </ol>
-            <div className="example-ans">Jawapan: {ex.answer}</div>
+            <div className="example-ans">{t('answerPrefix')} {ex.answer}</div>
           </div>
         ))}
 
         {chapter.tips.length > 0 && (
           <>
-            <div className="section-label">Kesilapan Biasa & Petua / Common Mistakes</div>
+            <div className="section-label">{t('commonMistakes')}</div>
             <div className="card">
-              {chapter.tips.map((t) => <div className="tip" key={t}>{t}</div>)}
+              {chapter.tips.map((tip) => <div className="tip" key={tip}>{tip}</div>)}
             </div>
           </>
         )}
 
-        <div className="section-label">Glosari BM / EN</div>
+        <div className="section-label">{t('glossary')}</div>
         <div className="card">
-          {chapter.terms.map((t) => (
-            <div className="term-row" key={t.en}>
-              <span className="term-en">{t.en}</span>
-              <span className="term-bm">{t.bm}</span>
+          {chapter.terms.map((term) => (
+            <div className="term-row" key={term.en}>
+              <span className="term-en">{lang === 'bm' ? term.bm : term.en}</span>
+              <span className="term-bm">{lang === 'bm' ? term.en : term.bm}</span>
             </div>
           ))}
         </div>
@@ -96,19 +98,18 @@ export function TextbookScreen({ form, setForm, progress, update, setTextbookCha
           className="btn btn-red btn-block"
           onClick={() => { setExerciseChapter(chapter.id); go('exercises'); }}
         >
-          <Icon name="pen" size={16} /> Terus ke Buku Latihan
+          <Icon name="pen" size={16} /> {t('goToExercises')}
         </button>
       </div>
     );
   }
 
-  const info = getFormInfo(form);
   return (
     <div className="screen">
-      <h1>Buku Teks</h1>
-      <p className="subtitle">Nota, rumus, contoh kerja dan glosari lengkap mengikut DSKP KSSM Matematik {info.label}.</p>
+      <h1>{t('textbookTitle')}</h1>
+      <p className="subtitle">{t('textbookSubtitle', { form: formLabel(form, lang) })}</p>
       <FormPicker form={form} setForm={setForm} progress={progress} />
-      <div className="section-label">{info.label} · {chapters.length} Tajuk</div>
+      <div className="section-label">{formLabel(form, lang)} · {t('chaptersCount', { count: chapters.length })}</div>
       <ChapterList chapters={chapters} progress={progress} onSelect={setTextbookChapter} />
     </div>
   );
